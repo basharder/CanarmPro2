@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CanarmPRO - HVAC Sales Tools</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-primary: #1a1a2e;
+      --bg-card: #16213e;
+      --accent: #00d4ff;
+      --success: #4caf50;
+      --warning: #ff9800;
+      --error: #f44336;
+      --text: #e0e0e0;
+      --muted: #a0a0a0;
+      --border: rgba(0, 212, 255, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    #app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .warning-banner {
+      border: 1px solid var(--warning);
+      background: rgba(255, 152, 0, 0.12);
+      color: #ffd08a;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      line-height: 1.4;
+      font-weight: 600;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+    }
+
+    .subtext {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover,
+    .tab-btn.active {
+      background: rgba(0, 212, 255, 0.2);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      color: var(--accent);
+      font-size: 1.15rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 5px;
+      color: var(--muted);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f1730;
+      color: var(--text);
+      outline: none;
+      font-size: 0.95rem;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.2);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--accent); color: #001822; }
+    .btn-secondary { background: #596275; color: white; }
+    .btn-danger { background: var(--error); color: white; }
+
+    .result-box {
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      font-weight: 600;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .status-good { background: rgba(76, 175, 80, 0.18); border: 1px solid var(--success); }
+    .status-warn { background: rgba(255, 152, 0, 0.16); border: 1px solid var(--warning); }
+    .status-bad { background: rgba(244, 67, 54, 0.16); border: 1px solid var(--error); }
+
+    .muted { color: var(--muted); }
+    .hidden { display: none; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: left;
+      padding: 9px 8px;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--accent);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      background: var(--bg-card);
+    }
+
+    .table-wrap {
+      max-height: 430px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .help {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .chart-area {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      #app { padding: 14px; }
+      .logo { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="warning-banner">
+      ⚠️ CONFIDENTIAL: This tool contains proprietary customer pricing and product data.
+      For internal Canarm use only. Do not share outside the organization.
+    </div>
+
+    <header class="header">
+      <div>
+        <div class="logo">CanarmPRO v2.0</div>
+        <div class="subtext">Internal HVAC Sales Toolkit — Margin, Cross-Reference, Belt, and VFD Tools</div>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Tool navigation">
+      <button class="tab-btn active" data-tab="calculator">Margin Calculator</button>
+      <button class="tab-btn" data-tab="crossref">Bath Fan Cross-Reference</button>
+      <button class="tab-btn" data-tab="belt">Belt Drive Tools</button>
+      <button class="tab-btn" data-tab="vfd">VFD Derate Calculator</button>
+    </nav>
+
+    <section id="calculator" class="tab-section">
+      <div class="card">
+        <h2 class="section-title">Gross Margin Calculator</h2>
+        <div class="grid">
+          <div><label for="cost">Cost ($)</label><input id="cost" type="number" min="0" step="0.01" placeholder="100.00" /></div>
+          <div><label for="sellPrice">Sell Price ($)</label><input id="sellPrice" type="number" min="0" step="0.01" placeholder="150.00" /></div>
+          <div><label for="exchangeRate">Exchange Rate</label><input id="exchangeRate" type="number" min="0.0001" step="0.0001" value="1.00" /></div>
+          <div><label for="duty">Duty (%)</label><input id="duty" type="number" min="0" max="100" step="0.01" value="0" /></div>
+          <div><label for="freight">Freight ($)</label><input id="freight" type="number" min="0" step="0.01" value="0" /></div>
+        </div>
+        <button class="btn btn-primary" id="calcMarginBtn">Calculate Margin</button>
+        <div id="marginResult" class="result-box status-warn">Enter values and click Calculate Margin.</div>
+        <div class="help">
+          Formula used (non-negotiable): Gross Margin = (Sell Price - Adjusted Cost) / Sell Price × 100.
+          This is gross margin, not markup.
+        </div>
+      </div>
+    </section>
+
+    <section id="crossref" class="tab-section hidden">
+      <div class="card">
+        <h2 class="section-title">Bath Fan Cross-Reference</h2>
+        <label for="searchFans">Search by customer, model, SKU, or features</label>
+        <input id="searchFans" type="text" placeholder="Type to filter records..." />
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Customer</th><th>Model</th><th>SKU</th><th>CFM</th><th>Sones</th><th>Features</th></tr>
+            </thead>
+            <tbody id="crossRefTableBody"></tbody>
+          </table>
+        </div>
+        <div id="crossRefStatus" class="help"></div>
+      </div>
+    </section>
+
+    <section id="belt" class="tab-section hidden">
+      <div class="card">
+        <h2 class="section-title">Belt Length Calculator</h2>
+        <div class="grid">
+          <div><label for="driverPulley">Driver Pulley Diameter (in)</label><input id="driverPulley" type="number" min="0.01" step="0.01" /></div>
+          <div><label for="drivenPulley">Driven Pulley Diameter (in)</label><input id="drivenPulley" type="number" min="0.01" step="0.01" /></div>
+          <div><label for="centerDistance">Center Distance (in)</label><input id="centerDistance" type="number" min="0.01" step="0.01" /></div>
+        </div>
+        <button class="btn btn-primary" id="calcBeltBtn">Calculate Belt Length</button>
+        <div id="beltResult" class="result-box status-warn">Enter pulley sizes and center distance.</div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Wheel RPM Calculator</h2>
+        <div class="grid">
+          <div><label for="motorRPM">Motor RPM</label><input id="motorRPM" type="number" min="0.01" step="1" /></div>
+          <div><label for="motorPulley">Motor Pulley Diameter (in)</label><input id="motorPulley" type="number" min="0.01" step="0.01" /></div>
+          <div><label for="wheelPulley">Wheel Pulley Diameter (in)</label><input id="wheelPulley" type="number" min="0.01" step="0.01" /></div>
+        </div>
+        <button class="btn btn-primary" id="calcRpmBtn">Calculate Wheel RPM</button>
+        <div id="rpmResult" class="result-box status-warn">Enter values to calculate wheel RPM.</div>
+      </div>
+    </section>
+
+    <section id="vfd" class="tab-section hidden">
+      <div class="card">
+        <h2 class="section-title">VFD Motor Derate Calculator</h2>
+        <div class="grid">
+          <div>
+            <label for="baseHP">Base Motor HP</label>
+            <select id="baseHP">
+              <option>0.5</option><option>0.75</option><option selected>1</option><option>1.5</option><option>2</option><option>3</option><option>5</option><option>7.5</option><option>10</option>
+            </select>
+          </div>
+          <div><label for="frequency">Operating Frequency (Hz)</label><input id="frequency" type="number" min="1" max="120" step="0.1" value="60" /></div>
+          <div><label for="altitude">Altitude (ft)</label><input id="altitude" type="number" min="0" max="30000" step="1" value="0" /></div>
+          <div><label for="temperature">Ambient Temperature (°F)</label><input id="temperature" type="number" min="-40" max="250" step="0.1" value="77" /></div>
+        </div>
+        <button class="btn btn-primary" id="calcVfdBtn">Calculate Derating</button>
+        <div id="vfdResult" class="result-box status-warn">Set values and run the derating calculation.</div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Derating Visualization</h2>
+        <div class="chart-area">
+          <canvas id="hpChart" height="220"></canvas>
+          <canvas id="factorChart" height="220"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">User Guide & FAQ</h2>
+      <div class="help">
+        <strong>Margin Tool:</strong> Enter cost and sell price first; optional exchange/duty/freight adjust landed cost before gross margin is computed.<br />
+        <strong>Cross-Reference:</strong> Search by any keyword (customer, model, SKU, feature).<br />
+        <strong>Belt Tools:</strong> Use pulley diameters and center distance for belt length; use pulley ratio for wheel RPM.<br />
+        <strong>VFD Tool:</strong> Enter base HP and operating conditions to estimate derated output.<br /><br />
+        <strong>FAQ — Why is my margin different than I expected?</strong><br />
+        Gross margin is calculated against <em>sell price</em>, not cost. Exchange rate, duty, and freight can significantly increase adjusted cost.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Embedded placeholder records. Replace with live internal list as needed.
+    const bathFanData = [
+      { customer: 'NorthPeak Supply', model: 'NP-80Q', sku: 'CF-1001', cfm: '80', sones: '0.8', features: 'LED, Humidity Sensor' },
+      { customer: 'Prairie HVAC', model: 'PH-110S', sku: 'CF-1002', cfm: '110', sones: '1.0', features: 'Motion Sensor, Night Light' },
+      { customer: 'Coastal Mechanical', model: 'CM-130P', sku: 'CF-1003', cfm: '130', sones: '1.2', features: 'Bluetooth Speaker' },
+      { customer: 'Urban Build Group', model: 'UB-70E', sku: 'CF-1004', cfm: '70', sones: '0.7', features: 'Energy Star, LED' },
+      { customer: 'Maple Duct Systems', model: 'MD-90W', sku: 'CF-1005', cfm: '90', sones: '1.1', features: 'Heater Option' },
+      { customer: 'Riverside Electric', model: 'RE-140X', sku: 'CF-1006', cfm: '140', sones: '1.5', features: 'High Static Pressure' },
+      { customer: 'Summit Ventilation', model: 'SV-100A', sku: 'CF-1007', cfm: '100', sones: '0.9', features: 'Smart Timer, LED' },
+      { customer: 'BlueLine Contractors', model: 'BL-85R', sku: 'CF-1008', cfm: '85', sones: '0.6', features: 'Ultra Quiet Motor' },
+      { customer: 'Harbor Air', model: 'HA-120M', sku: 'CF-1009', cfm: '120', sones: '1.3', features: 'Moisture Resistant Housing' },
+      { customer: 'Central Vent Pros', model: 'CV-95D', sku: 'CF-1010', cfm: '95', sones: '0.9', features: 'DC Motor, LED' },
+      { customer: 'Vertex Building Supply', model: 'VB-150T', sku: 'CF-1011', cfm: '150', sones: '1.8', features: 'Turbo Boost, Timer' },
+      { customer: 'Northern Climate', model: 'NC-105H', sku: 'CF-1012', cfm: '105', sones: '1.0', features: 'Heater + Humidity Sensor' },
+      { customer: 'Elite HVAC Wholesale', model: 'EH-75L', sku: 'CF-1013', cfm: '75', sones: '0.5', features: 'Low Profile Housing' },
+      { customer: 'Canal Mechanical Group', model: 'CG-115Q', sku: 'CF-1014', cfm: '115', sones: '1.2', features: 'Quick Install Bracket' },
+      { customer: 'Atlas Comfort Systems', model: 'AC-160V', sku: 'CF-1015', cfm: '160', sones: '2.0', features: 'Variable Speed Control' }
+    ];
+
+    let hpChart = null;
+    let factorChart = null;
+
+    function toNum(id) {
+      const value = Number(document.getElementById(id).value);
+      return Number.isFinite(value) ? value : NaN;
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function setResult(id, text, statusClass) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = `result-box ${statusClass}`;
+    }
+
+    function showTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(section => {
+        section.classList.toggle('hidden', section.id !== tabName);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+    }
+
+    // Gross margin must always be (profit / sellPrice), not markup over cost.
+    function calculateMargin() {
+      const cost = toNum('cost');
+      const sellPrice = toNum('sellPrice');
+      const exchangeRate = toNum('exchangeRate');
+      const duty = toNum('duty');
+      const freight = toNum('freight');
+
+      if (![cost, sellPrice, exchangeRate, duty, freight].every(Number.isFinite)) {
+        return setResult('marginResult', 'Please enter valid numeric values.', 'status-bad');
+      }
+      if (cost < 0 || sellPrice <= 0 || exchangeRate <= 0 || duty < 0 || duty > 100 || freight < 0) {
+        return setResult('marginResult', 'Validation error: cost/freight must be ≥ 0, sell price > 0, exchange > 0, duty 0-100%.', 'status-bad');
+      }
+
+      const adjustedCost = cost * exchangeRate * (1 + duty / 100) + freight;
+      const profit = sellPrice - adjustedCost;
+      const grossMargin = (profit / sellPrice) * 100;
+
+      let status = 'status-good';
+      if (grossMargin < 10) status = 'status-bad';
+      else if (grossMargin < 20) status = 'status-warn';
+
+      const warning = grossMargin < 0 ? '\n⚠️ Sell price is below adjusted cost (negative margin).' : '';
+      setResult(
+        'marginResult',
+        `Adjusted Cost: $${adjustedCost.toFixed(2)}\nProfit: $${profit.toFixed(2)}\nGross Margin: ${grossMargin.toFixed(2)}%${warning}`,
+        status
+      );
+    }
+
+    function renderCrossRefRows(records) {
+      const tbody = document.getElementById('crossRefTableBody');
+      tbody.textContent = '';
+      if (!records.length) {
+        const row = document.createElement('tr');
+        ['No results found', '-', '-', '-', '-', '-'].forEach(value => {
+          const td = document.createElement('td');
+          td.textContent = value;
+          row.appendChild(td);
+        });
+        tbody.appendChild(row);
+        return;
+      }
+
+      records.forEach(item => {
+        const row = document.createElement('tr');
+        [item.customer, item.model, item.sku, item.cfm, item.sones, item.features].forEach(value => {
+          const td = document.createElement('td');
+          // textContent avoids XSS by not parsing user-influenced strings as HTML.
+          td.textContent = value;
+          row.appendChild(td);
+        });
+        tbody.appendChild(row);
+      });
+    }
+
+    function searchBathFans(query) {
+      const q = query.trim().toLowerCase();
+      const matches = !q
+        ? bathFanData
+        : bathFanData.filter(item =>
+            [item.customer, item.model, item.sku, item.features].some(field => field.toLowerCase().includes(q))
+          );
+
+      renderCrossRefRows(matches);
+      document.getElementById('crossRefStatus').textContent = `${matches.length} record(s) shown.`;
+    }
+
+    // Belt length formula: L = 2C + 1.57(D + d) + ((D - d)^2 / (4C))
+    function calculateBeltLength() {
+      const driver = toNum('driverPulley');
+      const driven = toNum('drivenPulley');
+      const center = toNum('centerDistance');
+
+      if (![driver, driven, center].every(Number.isFinite) || driver <= 0 || driven <= 0 || center <= 0) {
+        return setResult('beltResult', 'Enter valid positive values for all belt inputs.', 'status-bad');
+      }
+
+      const D = Math.max(driver, driven);
+      const d = Math.min(driver, driven);
+      const length = (2 * center) + (1.57 * (D + d)) + (((D - d) ** 2) / (4 * center));
+      const nearest = Math.round(length * 2) / 2; // 0.5-inch resolution typical selection heuristic
+
+      setResult('beltResult', `Calculated Belt Length: ${length.toFixed(2)} in\nRecommended Standard Size: ${nearest.toFixed(1)} in`, 'status-good');
+    }
+
+    function calculateWheelRPM() {
+      const motorRPM = toNum('motorRPM');
+      const motorPulley = toNum('motorPulley');
+      const wheelPulley = toNum('wheelPulley');
+
+      if (![motorRPM, motorPulley, wheelPulley].every(Number.isFinite) || motorRPM <= 0 || motorPulley <= 0 || wheelPulley <= 0) {
+        return setResult('rpmResult', 'Enter valid positive values for RPM and pulley diameters.', 'status-bad');
+      }
+
+      const wheelRPM = motorRPM * (motorPulley / wheelPulley);
+      let status = 'status-good';
+      let note = 'Within typical fan wheel RPM range.';
+      if (wheelRPM < 400 || wheelRPM > 2200) {
+        status = 'status-warn';
+        note = 'Outside common range (400-2200 RPM). Verify system design.';
+      }
+
+      setResult('rpmResult', `Wheel RPM: ${wheelRPM.toFixed(1)}\n${note}`, status);
+    }
+
+    // Conservative VFD derating model with multiplicative factors.
+    function calculateVFDDerate() {
+      const baseHP = toNum('baseHP');
+      let operatingFreq = toNum('frequency');
+      let altitude = toNum('altitude');
+      let temp = toNum('temperature');
+
+      if (![baseHP, operatingFreq, altitude, temp].every(Number.isFinite)) {
+        return setResult('vfdResult', 'Please enter valid numeric values for VFD inputs.', 'status-bad');
+      }
+
+      operatingFreq = clamp(operatingFreq, 1, 120);
+      altitude = clamp(altitude, 0, 30000);
+      temp = clamp(temp, -40, 250);
+
+      const freqFactor = operatingFreq / 60;
+      const altFactor = altitude > 3300 ? 1 - ((altitude - 3300) / 1000) * 0.01 : 1;
+      const tempFactor = temp > 104 ? 1 - ((temp - 104) / 1.8) * 0.01 : 1;
+
+      const safeAlt = Math.max(altFactor, 0);
+      const safeTemp = Math.max(tempFactor, 0);
+      const deratedHP = baseHP * freqFactor * safeAlt * safeTemp;
+      const ratio = deratedHP / baseHP;
+
+      let status = 'status-good';
+      if (ratio < 0.7) status = 'status-bad';
+      else if (ratio < 0.9) status = 'status-warn';
+
+      const alerts = [];
+      if (freqFactor < 0.9 || safeAlt < 0.9 || safeTemp < 0.9) alerts.push('⚠️ Warning: One or more derating factors are below 90%.');
+      if (ratio < 0.7) alerts.push('🚨 Critical: Derated HP is below 70% of base HP.');
+
+      setResult(
+        'vfdResult',
+        `Derated HP: ${deratedHP.toFixed(3)} HP (${(ratio * 100).toFixed(1)}% of base)\n` +
+        `Frequency Factor: ${(freqFactor * 100).toFixed(1)}%\n` +
+        `Altitude Factor: ${(safeAlt * 100).toFixed(1)}%\n` +
+        `Temperature Factor: ${(safeTemp * 100).toFixed(1)}%` +
+        (alerts.length ? `\n${alerts.join('\n')}` : ''),
+        status
+      );
+
+      updateVFDCharts(baseHP, deratedHP, freqFactor, safeAlt, safeTemp);
+    }
+
+    function updateVFDCharts(baseHP, deratedHP, freqFactor, altFactor, tempFactor) {
+      const hpCtx = document.getElementById('hpChart').getContext('2d');
+      const factorCtx = document.getElementById('factorChart').getContext('2d');
+
+      if (hpChart) hpChart.destroy();
+      if (factorChart) factorChart.destroy();
+
+      // Chart.js bar chart compares nominal vs derated motor output.
+      hpChart = new Chart(hpCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Base HP', 'Derated HP'],
+          datasets: [{
+            label: 'Horsepower',
+            data: [baseHP, deratedHP],
+            backgroundColor: ['rgba(0, 212, 255, 0.6)', 'rgba(76, 175, 80, 0.6)'],
+            borderColor: ['#00d4ff', '#4caf50'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { labels: { color: '#e0e0e0' } } },
+          scales: {
+            x: { ticks: { color: '#e0e0e0' }, grid: { color: 'rgba(255,255,255,0.08)' } },
+            y: { ticks: { color: '#e0e0e0' }, grid: { color: 'rgba(255,255,255,0.08)' } }
+          }
+        }
+      });
+
+      // Factor trend chart shows each multiplier as a percentage.
+      factorChart = new Chart(factorCtx, {
+        type: 'line',
+        data: {
+          labels: ['Frequency', 'Altitude', 'Temperature'],
+          datasets: [{
+            label: 'Derating Factors (%)',
+            data: [freqFactor * 100, altFactor * 100, tempFactor * 100],
+            borderColor: '#00d4ff',
+            backgroundColor: 'rgba(0, 212, 255, 0.15)',
+            fill: true,
+            tension: 0.25
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { labels: { color: '#e0e0e0' } } },
+          scales: {
+            x: { ticks: { color: '#e0e0e0' }, grid: { color: 'rgba(255,255,255,0.08)' } },
+            y: {
+              min: 0,
+              max: 120,
+              ticks: { color: '#e0e0e0' },
+              grid: { color: 'rgba(255,255,255,0.08)' }
+            }
+          }
+        }
+      });
+    }
+
+    function init() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => showTab(btn.dataset.tab));
+      });
+
+      document.getElementById('calcMarginBtn').addEventListener('click', calculateMargin);
+      document.getElementById('calcBeltBtn').addEventListener('click', calculateBeltLength);
+      document.getElementById('calcRpmBtn').addEventListener('click', calculateWheelRPM);
+      document.getElementById('calcVfdBtn').addEventListener('click', calculateVFDDerate);
+      document.getElementById('searchFans').addEventListener('input', e => searchBathFans(e.target.value));
+
+      searchBathFans('');
+      calculateVFDDerate();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
